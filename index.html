@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Câu chuyện tương tác về trải nghiệm hậu trường (Back-Office) của xe trà trái cây mưu sinh Trà Uminu gần Khu Công nghệ cao.">
+  <title>Trà Uminu · Khu Công nghệ cao — Chuyện Hậu Trường Xe Trà Mưu Sinh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D96B38'/%3E%3Cpath d='M18 18h28l-3 22a11 11 0 0 1-11 10h0a11 11 0 0 1-11-10l-3-22z' fill='%23FAF4EC'/%3E%3Cpath d='M29 36c0-7 5-11 10-12-1 6-4 11-10 12z' fill='%23D96B38'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-canvas: #FAF4EC;
+      --bg-paper: #F2E9DB;
+      --surface-pill: rgba(255, 253, 250, 0.94);
+      --surface-card: rgba(255, 253, 250, 0.96);
+      --surface-mat: #FFFFFF;
+      --ink-primary: #231F1D;
+      --ink-secondary: #5B4B42;
+      --ink-muted: #78665C;
+      --accent-terracotta: #D96B38;
+      --accent-terracotta-dark: #B54F21;
+      --accent-terracotta-soft: #FDECE3;
+      --accent-sage: #446648;
+      --accent-sage-soft: #EAF3EB;
+      --accent-amber: #A65214;
+      --accent-amber-soft: #FEF2E4;
+      --border-subtle: rgba(86, 53, 38, 0.14);
+      --border-strong: rgba(86, 53, 38, 0.24);
+      --shadow-pill: 0 4px 14px rgba(35, 31, 29, 0.06), 0 1px 2px rgba(35, 31, 29, 0.05);
+      --shadow-frame: 0 20px 50px rgba(86, 53, 38, 0.12), 0 4px 14px rgba(35, 31, 29, 0.06);
+      --shadow-card: 0 14px 34px rgba(35, 31, 29, 0.11), 0 2px 6px rgba(35, 31, 29, 0.06);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --pad-mat: 10px;
+      --radius-stage: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    body {
+      min-height: 100svh;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(217, 107, 56, 0.08) 0%, transparent 46%),
+        radial-gradient(circle at 86% 100%, rgba(68, 102, 72, 0.08) 0%, transparent 44%),
+        linear-gradient(180deg, #FAF4EC 0%, #F4ECDF 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 100;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 160ms ease;
+    }
+
+    .skip-link:focus-visible {
+      top: 14px;
+      outline: 3px solid var(--accent-terracotta);
+      outline-offset: 2px;
+    }
+
+    /* Ambient botanical paper cutouts matching picture-book aesthetic */
+    .ambient-leaf {
+      position: fixed;
+      bottom: 24px;
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    .ambient-leaf--left {
+      left: 22px;
+    }
+
+    .ambient-leaf--right {
+      right: 22px;
+      transform: scaleX(-1);
+    }
+
+    .ambient-sun {
+      position: fixed;
+      top: -48px;
+      left: 28%;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 253, 250, 0.65);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Shell */
+    .book-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 24px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Top Pill Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      min-height: 40px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-pill);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-pill);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+      flex-shrink: 0;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      min-width: 44px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-pill);
+      box-shadow: var(--shadow-pill);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+    }
+
+    .pill-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn:focus-visible,
+    .pager-arrow:focus-visible,
+    .pager-dot:focus-visible,
+    .pin-btn:focus-visible,
+    .mini-btn:focus-visible,
+    .incident-close:focus-visible,
+    .stepper-action:focus-visible {
+      outline: 3px solid var(--accent-terracotta);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      .pill-btn:hover {
+        border-color: var(--border-strong);
+        background: #FFFFFF;
+        transform: translateY(-1px);
+      }
+      .pill-btn[aria-pressed="true"]:hover {
+        background: var(--accent-terracotta-dark);
+        border-color: var(--accent-terracotta-dark);
+      }
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
+    }
+
+    .pill-btn--incident[aria-pressed="true"] {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    /* Main Stage */
+    .stage-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .picture-mat {
+      position: relative;
+      margin: 0;
+      width: 100%;
+      background: var(--surface-mat);
+      padding: var(--pad-mat);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-frame);
+      border: 1px solid rgba(86, 53, 38, 0.08);
+    }
+
+    .picture-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-stage);
+      overflow: hidden;
+      background: #E8DEC9;
+    }
+
+    /* Stack all 6 scenes for instant crossfade & eager preloading */
+    .scene-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 340ms ease, filter 260ms ease;
+    }
+
+    .scene-img.is-active {
+      opacity: 1;
+    }
+
+    .picture-viewport.is-xray .scene-img.is-active {
+      filter: brightness(0.92) saturate(0.95);
+    }
+
+    /* Subtle auto-play progress line at top inside frame */
+    .play-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(35, 31, 29, 0.14);
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+
+    .play-progress-track.is-visible {
+      opacity: 1;
+    }
+
+    .play-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-terracotta);
+      transition: width 160ms ease-out;
+    }
+
+    /* Hotspot Pins Layer (visible ONLY when ! Sự cố is active) */
+    .pins-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .pins-layer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .pin-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #FFFFFF;
+      background: rgba(35, 31, 29, 0.92);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(35, 31, 29, 0.28);
+      font-variant-numeric: tabular-nums;
+      transition: transform 160ms ease, background-color 160ms ease;
+      max-width: 240px;
+      text-align: left;
+    }
+
+    .pin-btn--alert {
+      background: var(--accent-terracotta-dark);
+    }
+
+    .pin-btn--ok {
+      background: var(--accent-sage);
+    }
+
+    .pin-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FFD6BF;
+      flex-shrink: 0;
+    }
+
+    .pin-btn--ok .pin-pulse {
+      background: #C9F0CE;
+    }
+
+    .pin-btn.is-selected {
+      box-shadow: 0 0 0 3px var(--accent-terracotta), 0 10px 24px rgba(35, 31, 29, 0.34);
+    }
+
+    @media (hover: hover) {
+      .pin-btn:hover {
+        transform: translate(-50%, -50%) scale(1.04);
+      }
+    }
+
+    /* Back-Office Interactive Panel — docked cleanly below the mat so zero pins or art are ever covered */
+    .incident-panel {
+      position: relative;
+      z-index: 7;
+      width: min(760px, 100%);
+      margin: 12px auto 0;
+      background: rgba(255, 253, 250, 0.98);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-card);
+      color: var(--ink-primary);
+      display: none;
+    }
+
+    .incident-panel.is-open {
+      display: block;
+    }
+
+    .incident-panel.is-open + .caption-card {
+      margin-top: 10px;
+    }
+
+    .incident-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .incident-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent-terracotta-dark);
+    }
+
+    .incident-kicker--ok {
+      color: var(--accent-sage);
+    }
+
+    .incident-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .pin-note-banner {
+      margin: 0 0 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-terracotta-soft);
+      border: 1px solid rgba(217, 107, 56, 0.28);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .incident-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    .incident-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-chip {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metric-chip--alert {
+      background: var(--accent-terracotta-soft);
+      border-color: rgba(217, 107, 56, 0.28);
+    }
+
+    .metric-chip--ok {
+      background: var(--accent-sage-soft);
+      border-color: rgba(68, 102, 72, 0.28);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .mini-btn--primary {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #FFFFFF;
+    }
+
+    .mini-btn--active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .mini-meter {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .mini-meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-sage);
+      transition: width 220ms ease, background-color 220ms ease;
+    }
+
+    .mini-meter-fill.is-warn {
+      background: var(--accent-terracotta);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .stepper-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-num {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stepper-action {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tomorrow-result {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-sage-soft);
+      border: 1px solid rgba(68, 102, 72, 0.25);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    /* Floating Caption Card (straddles bottom mat border cleanly on desktop) */
+    .caption-card {
+      position: relative;
+      z-index: 8;
+      margin-top: -28px;
+      width: min(680px, calc(100% - 36px));
+      padding: 14px 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+
+    .caption-title {
+      margin: 0 0 4px;
+      font-size: clamp(16px, 1.5vw, 19px);
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .caption-desc {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Bottom 6-Dot Pager Pill */
+    .pager-nav {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .pager-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-pill);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .pager-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .pager-arrow:disabled {
+      color: rgba(91, 75, 66, 0.35);
+      cursor: not-allowed;
+    }
+
+    .pager-arrow svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .pager-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Accessible 32x44px tap button wrapping refined visual dot */
+    .pager-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .pager-dot-visual {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.75px solid rgba(91, 75, 66, 0.45);
+      background: transparent;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .pager-dot[aria-current="step"] .pager-dot-visual {
+      background: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      transform: scale(1.28);
+    }
+
+    @media (hover: hover) {
+      .pager-arrow:not(:disabled):hover {
+        background: var(--bg-paper);
+      }
+      .pager-dot:hover .pager-dot-visual {
+        border-color: var(--accent-terracotta);
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Tablet & Mobile Structural Transformation */
+    @media (max-width: 900px) {
+      .ambient-leaf {
+        display: none;
+      }
+      .book-shell {
+        padding: 12px 16px 20px;
+        justify-content: flex-start;
+        gap: 14px;
+      }
+      .stage-main {
+        justify-content: flex-start;
+        padding-top: 4px;
+      }
+      .picture-mat {
+        --pad-mat: 8px;
+        --radius-lg: 20px;
+        --radius-stage: 12px;
+      }
+      .caption-card {
+        margin-top: 12px;
+        width: 100%;
+        padding: 14px 16px;
+        text-align: left;
+      }
+      .incident-panel {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+        box-shadow: var(--shadow-pill);
+      }
+      .pin-btn {
+        font-size: 11px;
+        padding: 5px 9px;
+        min-height: 28px;
+        max-width: 165px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        gap: 8px;
+      }
+      .brand-pill {
+        width: 100%;
+        justify-content: center;
+      }
+      .controls-group {
+        width: 100%;
+        justify-content: center;
+      }
+      .pill-btn {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding: 8px 12px;
+      }
+      .pager-arrow,
+      .pager-dot {
+        height: 44px;
+      }
+      .pager-arrow {
+        width: 44px;
+      }
+      .pager-dot {
+        width: 34px;
+      }
+      .pins-layer {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Chuyển tới khung tranh chính</a>
+
+  <div class="ambient-sun" aria-hidden="true"></div>
+  <svg class="ambient-leaf ambient-leaf--left" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M58 106C54 78 36 52 14 42C24 68 38 92 58 106Z" fill="#DCE6D8"/>
+    <path d="M62 106C62 72 64 38 66 16C76 42 74 78 62 106Z" fill="#CEE0C9"/>
+    <path d="M64 106C76 84 96 64 112 52C104 78 88 96 64 106Z" fill="#DCE6D8"/>
+  </svg>
+  <svg class="ambient-leaf ambient-leaf--right" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M58 106C54 78 36 52 14 42C24 68 38 92 58 106Z" fill="#DCE6D8"/>
+    <path d="M62 106C62 72 64 38 66 16C76 42 74 78 62 106Z" fill="#CEE0C9"/>
+    <path d="M64 106C76 84 96 64 112 52C104 78 88 96 64 106Z" fill="#DCE6D8"/>
+  </svg>
+
+  <div class="book-shell">
+    <header class="topbar">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Trà Uminu · Khu Công nghệ cao</span>
+      </div>
+
+      <div class="controls-group" role="toolbar" aria-label="Điều khiển trình chiếu câu chuyện">
+        <button id="btn-play" class="pill-btn" type="button" aria-pressed="false">
+          <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5.25a1 1 0 0 1 1.52-.85l10.2 6.75a1 1 0 0 1 0 1.7l-10.2 6.75a1 1 0 0 1-1.52-.85V5.25Z"/></svg>
+          <span id="label-play">Phát</span>
+        </button>
+
+        <button id="btn-incident" class="pill-btn pill-btn--incident" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>Sự cố</span>
+        </button>
+
+        <button id="btn-sound" class="pill-btn" type="button" aria-pressed="false">
+          <svg id="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span>Âm</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="stage-main">
+      <section class="stage-wrap" aria-label="Sách tranh Trà Uminu gần Khu Công nghệ cao">
+        <figure class="picture-mat">
+          <div id="picture-viewport" class="picture-viewport">
+            <div id="play-progress-track" class="play-progress-track" aria-hidden="true">
+              <div id="play-progress-bar" class="play-progress-bar"></div>
+            </div>
+
+            <img class="scene-img is-active" data-scene="0" src="assets/scene-00.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 00: Rạng sáng trước hiên nhà gần Khu Công nghệ cao, chủ quầy Trà Uminu thắt tạp dề chuẩn bị mở xe trà mưu sinh cạnh tủ mát đứng cắm điện sát tường.">
+            <img class="scene-img" data-scene="1" src="assets/scene-01.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 01: Sáng mở xe đẩy Trà Uminu trước cửa nhà, chủ quầy phân vân trước bình trà 8 lít và chai syrup 1 lít cạnh tủ mát đứng còn trống.">
+            <img class="scene-img" data-scene="2" src="assets/scene-02.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 02: Hết syrup giữa ca, kệ tủ mát trống trơn, khách đi làm tại Khu Công nghệ cao sốt ruột xem đồng hồ và quay xe đi.">
+            <img class="scene-img" data-scene="3" src="assets/scene-03.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 03: Đêm đóng quầy trước hiên nhà, chủ quầy ngồi ghế nhựa ghi sổ và nhận ra sự khác nhau giữa cốt trà tươi và nhóm syrup, trái cây trữ lạnh.">
+            <img class="scene-img" data-scene="4" src="assets/scene-04.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 04: Sáng mới gọn nhẹ với bình trà 3 lít trên quầy và tủ mát cắm điện sát tường chứa chai syrup kín ngăn trên, trái cây nguyên quả ngăn dưới.">
+            <img class="scene-img" data-scene="5" src="assets/scene-05.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 05: Giờ tan ca chiều, hai khách đi xe máy vui vẻ nhận ly Trà Uminu, bình trà 1 chạm 30 phần trăm kích hoạt ủ bình 2 và chủ quầy rút chai syrup lạnh từ tủ mát.">
+            <img class="scene-img" data-scene="6" src="assets/scene-06.webp" width="1280" height="720" onerror="this.dataset.broken='1'" alt="Cảnh 06: Tối đóng quầy sạch sẽ không ly đổ bỏ, tủ mát tiếp tục giữ lạnh nguyên liệu qua đêm, chủ quầy uống trà và ghi 2 dòng sổ tay cuối ngày.">
+
+            <div id="pins-layer" class="pins-layer" aria-hidden="true"></div>
+          </div>
+        </figure>
+
+        <aside id="incident-panel" class="incident-panel" tabindex="-1" aria-label="Góc nhìn hậu trường và mô phỏng sự cố"></aside>
+
+        <section class="caption-card" aria-live="polite" aria-atomic="true">
+          <h1 id="caption-title" class="caption-title">00 · Xe trà mưu sinh gần Khu Công nghệ cao</h1>
+          <p id="caption-desc" class="caption-desc">40 triệu đã xuống xe và tủ mát, mỗi sáng mở mắt là tiền điện, nước, trà, đá đã chạy — giữ ly trà ngon đều vị hay dẹp tiệm đều quyết định ở hậu trường.</p>
+        </section>
+
+        <nav class="pager-nav" aria-label="Chuyển cảnh câu chuyện">
+          <div class="pager-pill">
+            <button id="btn-prev" class="pager-arrow" type="button" aria-label="Xem cảnh trước" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+            </button>
+
+            <div id="pager-dots" class="pager-dots" role="group" aria-label="Chọn khung tranh từ 00 đến 06">
+              <button class="pager-dot" type="button" data-index="0" aria-current="step" aria-label="Cảnh 00: Mở đề xe trà mưu sinh"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="1" aria-label="Cảnh 01: Sáng mở quầy"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="2" aria-label="Cảnh 02: Hết syrup giữa ca"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="3" aria-label="Cảnh 03: Đêm đóng quầy"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="4" aria-label="Cảnh 04: Tách 2 tầng gọn nhẹ"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="5" aria-label="Cảnh 05: Chiều tan ca 45 giây mỗi ly"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+              <button class="pager-dot" type="button" data-index="6" aria-label="Cảnh 06: Tối chốt sổ 2 dòng"><span class="pager-dot-visual" aria-hidden="true"></span></button>
+            </div>
+
+            <button id="btn-next" class="pager-arrow" type="button" aria-label="Xem cảnh tiếp theo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <!-- Background Music: "Morning" by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License -->
+  <audio id="bgm-audio" src="assets/bgm.mp3" loop preload="none"></audio>
+
+  <script>
+    (function () {
+      const SCENES = [
+        {
+          id: 0,
+          title: "00 · Xe trà mưu sinh gần Khu Công nghệ cao",
+          desc: "40 triệu đã xuống xe và tủ mát, mỗi sáng mở mắt là tiền điện, nước, trà, đá đã chạy — giữ ly trà ngon đều vị hay dẹp tiệm đều quyết định ở hậu trường.",
+          kicker: "Mở đề · Thế sống còn của xe trà mưu sinh",
+          kickerOk: false,
+          pins: [
+            { x: 46, y: 56, text: "Vốn ban đầu ~40tr đã đặt xuống xe & dụng cụ", tone: "dark" },
+            { x: 76, y: 48, text: "Tủ mát cắm điện: điều kiện bắt buộc để giữ topping tươi", tone: "ok" },
+            { x: 22, y: 58, text: "Khách Khu Công nghệ cao cần nhanh và ngon đều vị", tone: "dark" }
+          ],
+          panelType: "stakes"
+        },
+        {
+          id: 1,
+          title: "01 · Sáng mở quầy — bài toán giữ vị ở hậu trường",
+          desc: "Ủ bình lớn 8L quá 5 tiếng trà chát mất ngon phải đổ bỏ; nấu ít 1 chai syrup thì sợ đứt hàng ngay giờ cao điểm.",
+          kicker: "Hậu trường · Thế kẹt chất lượng & hao hụt",
+          kickerOk: false,
+          pins: [
+            { x: 38, y: 54, text: "Bình 8L: quá 5h trà chát, không còn đều vị", tone: "alert" },
+            { x: 51, y: 58, text: "1 chai 1L: dễ đứt giữa giờ cao điểm", tone: "alert" },
+            { x: 78, y: 48, text: "Tủ mát cắm sát tường nhưng chưa có hàng dự phòng", tone: "dark" }
+          ],
+          panelType: "dilemma"
+        },
+        {
+          id: 2,
+          title: "02 · Hết syrup giữa ca — khách đi làm đành quay đầu",
+          desc: "Pha 1 ly chỉ mất 45 giây, nhưng tủ mát chưa có chai dự phòng nên hụt 1 chai syrup là cả quầy đứng hình 15 phút.",
+          kicker: "Sự cố hậu trường · Đứt nhịp mặt trước & hậu trường",
+          kickerOk: false,
+          pins: [
+            { x: 24, y: 46, text: "Kệ tủ mát trống trơn — không có chai dự phòng", tone: "alert" },
+            { x: 45, y: 44, text: "Nấu bù mất 15 phút, pha gấp thì mất vị!", tone: "alert" },
+            { x: 68, y: 54, text: "Khách Khu Công nghệ cao vội chấm công (< 60s)", tone: "dark" }
+          ],
+          panelType: "crash"
+        },
+        {
+          id: 3,
+          title: "03 · Đêm đóng quầy — không phải thứ nào cũng hỏng sau 5 tiếng",
+          desc: "Cốt trà tươi để lâu thì chát, nhưng syrup kín và trái cây nguyên quả giữ lạnh đúng cách trong tủ mát vẫn tươi chuẩn vị 3–7 ngày.",
+          kicker: "Giải pháp hậu trường · Tách 2 tầng nguyên liệu",
+          kickerOk: true,
+          pins: [
+            { x: 64, y: 48, text: "Tầng bền: Syrup kín & quả nguyên giữ tươi trong tủ mát", tone: "ok" },
+            { x: 84, y: 39, text: "Tầng tươi: Cốt trà chia 3 mẻ nhỏ 3L + 3L + 2L", tone: "ok" }
+          ],
+          panelType: "compare"
+        },
+        {
+          id: 4,
+          title: "04 · Tách 2 tầng — tủ mát giữ độ tươi, bình ủ giữ vị đều",
+          desc: "Tủ mát cắm điện sát tường gánh trọn tầng bền (syrup kín 3–7 ngày, trái cây nguyên quả), còn mặt quầy chỉ ủ từng mẻ trà nhỏ 3L + 3L + 2L.",
+          kicker: "Chuẩn vận hành · Bố trí 2 tầng giữ chất lượng",
+          kickerOk: true,
+          pins: [
+            { x: 26, y: 52, text: "Tầng tươi: Mẻ #1 gọn 3L — luôn trong khung giờ ngon nhất", tone: "ok" },
+            { x: 60, y: 36, text: "Ngăn trên tủ mát: Syrup kín chuẩn vị 3–7 ngày", tone: "ok" },
+            { x: 60, y: 63, text: "Ngăn dưới tủ mát: Trái cây nguyên quả giữ tươi topping", tone: "ok" }
+          ],
+          panelType: "tiers"
+        },
+        {
+          id: 5,
+          title: "05 · Chiều tan ca 45 giây/ly — hậu trường chạy nhịp, ly nào cũng đều vị",
+          desc: "Bình #1 chạm 30% tự kích ủ Bình #2 song song; hết syrup chỉ xoay người rút chai lạnh từ tủ mát trong 5 giây.",
+          kicker: "Thử nghiệm giờ tan ca · Mô phỏng 45s/ly",
+          kickerOk: true,
+          pins: [
+            { x: 27, y: 52, text: "Khách nhận ly ngon đều trong 45s, 0 người bỏ đi", tone: "dark" },
+            { x: 48, y: 42, text: "Vạch 30%: kích ủ Bình #2 (15 phút)", tone: "ok" },
+            { x: 76, y: 38, text: "Đổi chai syrup lạnh từ tủ mát: 5 giây", tone: "ok" }
+          ],
+          panelType: "rush"
+        },
+        {
+          id: 6,
+          title: "06 · Tối chốt sổ 2 dòng — giữ trọn chất lượng lẫn nồi cơm",
+          desc: "Ghi đúng số khách hỏi thêm lúc hết và số ly dư cuối ngày để sáng mai chuẩn bị vừa khít, không còn mở quầy trong cảnh đoán mò.",
+          kicker: "Vòng học mỗi ngày · Sổ tay 2 dòng",
+          kickerOk: true,
+          pins: [
+            { x: 52, y: 48, text: "Tủ mát giữ lạnh tiếp syrup & trái cây cho sáng mai", tone: "ok" },
+            { x: 72, y: 49, text: "2 con số thật thay cho cảm tính mỗi sáng", tone: "ok" }
+          ],
+          panelType: "notebook"
+        }
+      ];
+
+      // State
+      let current = 0;
+      let incidentOpen = false;
+      let isPlaying = false;
+      let soundOn = false;
+      let playTimer = null;
+      let progressRaf = null;
+      let playStart = 0;
+      const SLIDE_DURATION_MS = 6500;
+
+      // Interactive mini-sim states
+      let dilemmaChoice = "8L";
+      let compareTab = "new";
+      let rushCups = 0;
+      let rushUrn2Brewing = false;
+      let rushSyrupSwapped = false;
+      let askedMissed = 1;
+      let dumpedCups = 0;
+      let selectedPinText = "";
+
+      // DOM
+      const imgs = Array.from(document.querySelectorAll(".scene-img"));
+      const dots = Array.from(document.querySelectorAll(".pager-dot"));
+      const viewport = document.getElementById("picture-viewport");
+      const pinsLayer = document.getElementById("pins-layer");
+      const incidentPanel = document.getElementById("incident-panel");
+      const captionTitle = document.getElementById("caption-title");
+      const captionDesc = document.getElementById("caption-desc");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnPlay = document.getElementById("btn-play");
+      const labelPlay = document.getElementById("label-play");
+      const iconPlay = document.getElementById("icon-play");
+      const btnIncident = document.getElementById("btn-incident");
+      const btnSound = document.getElementById("btn-sound");
+      const bgmAudio = document.getElementById("bgm-audio");
+      const progressTrack = document.getElementById("play-progress-track");
+      const progressBar = document.getElementById("play-progress-bar");
+
+      // Warm instrumental BGM with smooth fade + gentle page-turn chime
+      let audioCtx = null;
+      let fadeInterval = null;
+      const TARGET_BGM_VOLUME = 0.36;
+
+      function playChime(freq) {
+        if (!soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq || 528, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.028, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0006, audioCtx.currentTime + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } catch (_) {}
+      }
+
+      function fadeBgm(toVolume, pauseWhenZero) {
+        if (!bgmAudio) return;
+        if (fadeInterval) clearInterval(fadeInterval);
+        const startVol = bgmAudio.volume;
+        const steps = 14;
+        let step = 0;
+        fadeInterval = setInterval(() => {
+          step += 1;
+          const ratio = step / steps;
+          bgmAudio.volume = Math.max(0, Math.min(1, startVol + (toVolume - startVol) * ratio));
+          if (step >= steps) {
+            clearInterval(fadeInterval);
+            fadeInterval = null;
+            if (pauseWhenZero && toVolume === 0) {
+              bgmAudio.pause();
+            }
+          }
+        }, 35);
+      }
+
+      function startBgm() {
+        if (!bgmAudio) return;
+        bgmAudio.volume = 0;
+        const promise = bgmAudio.play();
+        if (promise && typeof promise.then === "function") {
+          promise.then(() => fadeBgm(TARGET_BGM_VOLUME, false)).catch(() => {});
+        } else {
+          fadeBgm(TARGET_BGM_VOLUME, false);
+        }
+      }
+
+      function stopBgm() {
+        fadeBgm(0, true);
+      }
+
+      function renderPins(scene) {
+        pinsLayer.innerHTML = "";
+        scene.pins.forEach((pin) => {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "pin-btn"
+            + (pin.tone === "alert" ? " pin-btn--alert" : pin.tone === "ok" ? " pin-btn--ok" : "")
+            + (selectedPinText === pin.text ? " is-selected" : "");
+          el.style.left = pin.x + "%";
+          el.style.top = pin.y + "%";
+          el.innerHTML = '<span class="pin-pulse" aria-hidden="true"></span><span>' + pin.text + "</span>";
+          el.addEventListener("click", () => {
+            selectedPinText = pin.text;
+            playChime(660);
+            renderPins(scene);
+            renderIncidentPanel(scene);
+            incidentPanel.focus();
+          });
+          pinsLayer.appendChild(el);
+        });
+      }
+
+      function renderIncidentPanel(scene) {
+        const kickerCls = scene.kickerOk ? "incident-kicker incident-kicker--ok" : "incident-kicker";
+        let bodyHtml = "";
+
+        if (scene.panelType === "stakes") {
+          bodyHtml = `
+            <p class="incident-body">40 triệu chỉ là vốn đặt xuống lúc đầu. Muốn sống được bằng xe trà trái cây, hậu trường bắt buộc giữ 2 thứ: <strong>cốt trà ngon đều vị</strong> và <strong>topping tươi mát</strong>.</p>
+            <div class="incident-grid">
+              <div class="metric-chip">
+                <span class="metric-label">Chi phí chạy mỗi ngày</span>
+                <span class="metric-val">Điện · Nước · Trà · Đá</span>
+              </div>
+              <div class="metric-chip metric-chip--alert">
+                <span class="metric-label">Rủi ro nếu hậu trường lỏng</span>
+                <span class="metric-val">Mất vị 1 lần = mất khách luôn</span>
+              </div>
+            </div>
+          `;
+        } else if (scene.panelType === "dilemma") {
+          const isBig = dilemmaChoice === "8L";
+          bodyHtml = `
+            <p class="incident-body">Khi hậu trường chưa chia đúng nhịp, thử chọn một trong hai cách chuẩn bị kiểu cũ để xem điểm gãy chất lượng:</p>
+            <div class="mini-controls">
+              <button type="button" class="mini-btn ${isBig ? "mini-btn--active" : ""}" data-dilemma="8L">Ủ 1 bình lớn 8L</button>
+              <button type="button" class="mini-btn ${!isBig ? "mini-btn--active" : ""}" data-dilemma="1L">Nấu ít 1 chai 1L</button>
+            </div>
+            <div class="incident-grid">
+              <div class="metric-chip ${isBig ? "metric-chip--alert" : ""}">
+                <span class="metric-label">Chất lượng ly trà</span>
+                <span class="metric-val">${isBig ? "Quá 5h chát, lúc đậm lúc nhạt" : "Đủ vị sáng nhưng đứt chiều"}</span>
+              </div>
+              <div class="metric-chip ${!isBig ? "metric-chip--alert" : ""}">
+                <span class="metric-label">Tác động nồi cơm</span>
+                <span class="metric-val">${isBig ? "Đổ bỏ nguyên liệu cuối ngày" : "Hết món, khách bỏ qua quán khác"}</span>
+              </div>
+            </div>
+          `;
+        } else if (scene.panelType === "crash") {
+          bodyHtml = `
+            <p class="incident-body">Khách chỉ nhìn thấy <strong>45 giây pha ly</strong> ở mặt trước, nhưng toàn bộ trải nghiệm sụp đổ khi hậu trường đứt 1 chai syrup — pha gấp thì mất vị, đợi lâu thì khách bỏ đi.</p>
+            <div class="incident-grid">
+              <div class="metric-chip">
+                <span class="metric-label">Pha 1 ly khi đủ đồ</span>
+                <span class="metric-val">45 giây · đều vị</span>
+              </div>
+              <div class="metric-chip metric-chip--alert">
+                <span class="metric-label">Nấu bù syrup từ đầu</span>
+                <span class="metric-val">15 phút (mất khách)</span>
+              </div>
+            </div>
+          `;
+        } else if (scene.panelType === "compare") {
+          const isNew = compareTab === "new";
+          bodyHtml = `
+            <div class="mini-controls">
+              <button type="button" class="mini-btn ${!isNew ? "mini-btn--active" : ""}" data-compare="old">Cách cũ (Đoán mò)</button>
+              <button type="button" class="mini-btn ${isNew ? "mini-btn--primary" : ""}" data-compare="new">Tách 2 tầng</button>
+            </div>
+            <div class="incident-grid">
+              <div class="metric-chip ${isNew ? "metric-chip--ok" : "metric-chip--alert"}">
+                <span class="metric-label">Topping & syrup (Tủ mát)</span>
+                <span class="metric-val">${isNew ? "Tươi chuẩn vị 3–7 ngày" : "Hụt bất ngờ hoặc xuống chất"}</span>
+              </div>
+              <div class="metric-chip ${isNew ? "metric-chip--ok" : "metric-chip--alert"}">
+                <span class="metric-label">Cốt trà tươi (Bình ủ)</span>
+                <span class="metric-val">${isNew ? "Cuốn chiếu 3L+3L+2L đều vị" : "1 bình 8L dễ chát, phải đổ"}</span>
+              </div>
+            </div>
+          `;
+        } else if (scene.panelType === "tiers") {
+          bodyHtml = `
+            <p class="incident-body">Tủ mát 2 cánh kính giữ tròn độ tươi của trái cây và syrup chuẩn vị; chỉ cần liếc qua cửa kính là biết ngay lượng dự phòng.</p>
+            <div class="incident-grid">
+              <div class="metric-chip metric-chip--ok">
+                <span class="metric-label">Tầng bền (Trong tủ mát)</span>
+                <span class="metric-val">Syrup kín + trái cây nguyên</span>
+              </div>
+              <div class="metric-chip metric-chip--ok">
+                <span class="metric-label">Tầng tươi (Mặt quầy)</span>
+                <span class="metric-val">Ủ Mẻ #1 gọn 3L, luôn đều vị</span>
+              </div>
+            </div>
+          `;
+        } else if (scene.panelType === "rush") {
+          const pct = Math.max(10, 100 - rushCups * 14);
+          const triggerHit = pct <= 30;
+          bodyHtml = `
+            <p class="incident-body">Thử bấm bán từng ly giờ tan ca (17:00) để xem hậu trường tự giữ nhịp và giữ chất lượng thế nào:</p>
+            <div class="mini-meter" aria-label="Mức trà Bình 1">
+              <div class="mini-meter-fill ${triggerHit ? "is-warn" : ""}" style="width:${pct}%"></div>
+            </div>
+            <div class="incident-grid">
+              <div class="metric-chip ${triggerHit ? "metric-chip--alert" : ""}">
+                <span class="metric-label">Bình trà #1 (${rushCups} ly)</span>
+                <span class="metric-val">Còn ${pct}% ${triggerHit ? "— Ủ Bình #2 ngay!" : ""}</span>
+              </div>
+              <div class="metric-chip ${rushSyrupSwapped ? "metric-chip--ok" : ""}">
+                <span class="metric-label">Tủ mát (Syrup dự phòng)</span>
+                <span class="metric-val">${rushSyrupSwapped ? "Đã đổi chai (5s)" : "Sẵn chai lạnh"}</span>
+              </div>
+            </div>
+            <div class="mini-controls">
+              <button type="button" class="mini-btn mini-btn--primary" data-rush="pour">Bán thêm 1 ly (45s)</button>
+              <button type="button" class="mini-btn" data-rush="swap">Đổi chai từ tủ mát (5s)</button>
+              <button type="button" class="mini-btn" data-rush="reset">Đặt lại</button>
+            </div>
+          `;
+        } else if (scene.panelType === "notebook") {
+          let plan = "Ngày mai: Giữ nguyên 3 mẻ trà (3L + 3L + 2L) và 2 chai syrup lạnh trong tủ mát.";
+          if (askedMissed > dumpedCups) {
+            plan = "Ngày mai: Tăng thêm 1 mẻ trà " + Math.min(3, askedMissed) + "L · giữ sẵn 2 chai syrup lạnh trong tủ mát.";
+          } else if (dumpedCups > askedMissed) {
+            plan = "Ngày mai: Giảm mẻ cuối xuống " + Math.max(1, 2 - Math.min(1, dumpedCups)) + "L · không cần nấu thêm syrup.";
+          }
+          bodyHtml = `
+            <p class="incident-body">Thử chỉnh 2 dòng ghi cuối ngày để xem sáng mai quầy tự điều chỉnh nguyên liệu ra sao:</p>
+            <div class="stepper-row">
+              <span>Khách hỏi thêm lúc đã hết</span>
+              <span class="stepper-btns">
+                <button type="button" class="stepper-action" data-note="ask-dec" aria-label="Giảm khách hỏi thêm">−</button>
+                <span class="stepper-num">${askedMissed}</span>
+                <button type="button" class="stepper-action" data-note="ask-inc" aria-label="Tăng khách hỏi thêm">+</button>
+              </span>
+            </div>
+            <div class="stepper-row">
+              <span>Ly trà thừa phải đổ cuối ngày</span>
+              <span class="stepper-btns">
+                <button type="button" class="stepper-action" data-note="dump-dec" aria-label="Giảm ly thừa">−</button>
+                <span class="stepper-num">${dumpedCups}</span>
+                <button type="button" class="stepper-action" data-note="dump-inc" aria-label="Tăng ly thừa">+</button>
+              </span>
+            </div>
+            <div class="tomorrow-result">${plan}</div>
+          `;
+        }
+
+        const pinBanner = selectedPinText
+          ? `<p class="pin-note-banner">Điểm đang chọn trên ảnh: ${selectedPinText}</p>`
+          : "";
+
+        incidentPanel.innerHTML = `
+          <div class="incident-head">
+            <span class="${kickerCls}">${scene.kicker}</span>
+            <button type="button" class="incident-close" data-close-incident="true" aria-label="Đóng bảng hậu trường">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+          ${pinBanner}
+          ${bodyHtml}
+        `;
+      }
+
+      function renderScene(index, opts) {
+        current = Math.max(0, Math.min(SCENES.length - 1, index));
+        selectedPinText = "";
+        const scene = SCENES[current];
+
+        imgs.forEach((img, i) => img.classList.toggle("is-active", i === current));
+        dots.forEach((dot, i) => {
+          if (i === current) {
+            dot.setAttribute("aria-current", "step");
+          } else {
+            dot.removeAttribute("aria-current");
+          }
+        });
+
+        captionTitle.textContent = scene.title;
+        captionDesc.textContent = scene.desc;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === SCENES.length - 1;
+
+        renderPins(scene);
+        renderIncidentPanel(scene);
+
+        if (!opts || !opts.silent) {
+          playChime(440 + current * 36);
+        }
+      }
+
+      function setIncident(open) {
+        incidentOpen = Boolean(open);
+        btnIncident.setAttribute("aria-pressed", String(incidentOpen));
+        viewport.classList.toggle("is-xray", incidentOpen);
+        pinsLayer.classList.toggle("is-open", incidentOpen);
+        pinsLayer.setAttribute("aria-hidden", String(!incidentOpen));
+        incidentPanel.classList.toggle("is-open", incidentOpen);
+        playChime(incidentOpen ? 620 : 390);
+      }
+
+      function stopPlay() {
+        isPlaying = false;
+        btnPlay.setAttribute("aria-pressed", "false");
+        labelPlay.textContent = "Phát";
+        iconPlay.innerHTML = '<path d="M7.5 5.25a1 1 0 0 1 1.52-.85l10.2 6.75a1 1 0 0 1 0 1.7l-10.2 6.75a1 1 0 0 1-1.52-.85V5.25Z"/>';
+        progressTrack.classList.remove("is-visible");
+        progressBar.style.width = "0%";
+        if (playTimer) clearTimeout(playTimer);
+        if (progressRaf) cancelAnimationFrame(progressRaf);
+        playTimer = null;
+        progressRaf = null;
+      }
+
+      function tickProgress() {
+        if (!isPlaying) return;
+        const pct = Math.min(100, ((Date.now() - playStart) / SLIDE_DURATION_MS) * 100);
+        progressBar.style.width = pct.toFixed(1) + "%";
+        if (pct < 100) {
+          progressRaf = requestAnimationFrame(tickProgress);
+        }
+      }
+
+      function scheduleNextSlide() {
+        playStart = Date.now();
+        progressBar.style.width = "0%";
+        progressRaf = requestAnimationFrame(tickProgress);
+        playTimer = setTimeout(() => {
+          if (!isPlaying) return;
+          if (current < SCENES.length - 1) {
+            renderScene(current + 1);
+            scheduleNextSlide();
+          } else {
+            stopPlay();
+          }
+        }, SLIDE_DURATION_MS);
+      }
+
+      function togglePlay() {
+        if (isPlaying) {
+          stopPlay();
+          return;
+        }
+        isPlaying = true;
+        btnPlay.setAttribute("aria-pressed", "true");
+        labelPlay.textContent = "Dừng";
+        iconPlay.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+        progressTrack.classList.add("is-visible");
+        if (current === SCENES.length - 1) {
+          renderScene(0);
+        }
+        scheduleNextSlide();
+      }
+
+      // Event bindings
+      btnPrev.addEventListener("click", () => {
+        stopPlay();
+        renderScene(current - 1);
+      });
+
+      btnNext.addEventListener("click", () => {
+        stopPlay();
+        renderScene(current + 1);
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+          stopPlay();
+          renderScene(Number(dot.dataset.index));
+        });
+      });
+
+      btnPlay.addEventListener("click", togglePlay);
+      btnIncident.addEventListener("click", () => setIncident(!incidentOpen));
+
+      btnSound.addEventListener("click", () => {
+        soundOn = !soundOn;
+        btnSound.setAttribute("aria-pressed", String(soundOn));
+        if (soundOn) {
+          startBgm();
+        } else {
+          stopBgm();
+        }
+      });
+
+      // Delegated clicks inside interactive incident panel
+      incidentPanel.addEventListener("click", (e) => {
+        const target = e.target.closest("button");
+        if (!target) return;
+
+        if (target.dataset.closeIncident) {
+          setIncident(false);
+          return;
+        }
+        if (target.dataset.dilemma) {
+          dilemmaChoice = target.dataset.dilemma;
+          playChime(520);
+          renderIncidentPanel(SCENES[current]);
+          return;
+        }
+        if (target.dataset.compare) {
+          compareTab = target.dataset.compare;
+          playChime(560);
+          renderIncidentPanel(SCENES[current]);
+          return;
+        }
+        if (target.dataset.rush) {
+          if (target.dataset.rush === "pour") {
+            rushCups = Math.min(6, rushCups + 1);
+            if (100 - rushCups * 14 <= 30) rushUrn2Brewing = true;
+            playChime(500 + rushCups * 30);
+          } else if (target.dataset.rush === "swap") {
+            rushSyrupSwapped = true;
+            playChime(700);
+          } else {
+            rushCups = 0;
+            rushUrn2Brewing = false;
+            rushSyrupSwapped = false;
+            playChime(420);
+          }
+          renderIncidentPanel(SCENES[current]);
+          return;
+        }
+        if (target.dataset.note) {
+          const act = target.dataset.note;
+          if (act === "ask-inc") askedMissed = Math.min(9, askedMissed + 1);
+          if (act === "ask-dec") askedMissed = Math.max(0, askedMissed - 1);
+          if (act === "dump-inc") dumpedCups = Math.min(9, dumpedCups + 1);
+          if (act === "dump-dec") dumpedCups = Math.max(0, dumpedCups - 1);
+          playChime(540);
+          renderIncidentPanel(SCENES[current]);
+        }
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (e.key === "ArrowRight") {
+          stopPlay();
+          renderScene(current + 1);
+        } else if (e.key === "ArrowLeft") {
+          stopPlay();
+          renderScene(current - 1);
+        } else if (e.key === "Escape" && incidentOpen) {
+          setIncident(false);
+        }
+      });
+
+      // Touch swipe on picture viewport
+      let touchStartX = null;
+      viewport.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener("touchend", (e) => {
+        if (touchStartX === null || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 44) {
+          stopPlay();
+          renderScene(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+
+      // Initial render (silent)
+      renderScene(0, { silent: true });
+    })();
+  </script>
+</body>
+</html>
